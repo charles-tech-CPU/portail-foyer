@@ -34,3 +34,25 @@ body {
   overscroll-behavior: none;
   touch-action: manipulation;
 }
+
+/* Mode nuit (classe posee sur <html> par NightMode.vue) : fond noir, seule l'heure
+   reste lisible, en faible luminosite. Transition lente pour ne pas surprendre. */
+body,
+.brand,
+.weather,
+.tiles,
+.clock {
+  transition: opacity 1.5s ease, background 1.5s ease;
+}
+html.night body {
+  background: #000;
+}
+html.night .brand,
+html.night .weather,
+html.night .tiles,
+html.night .clock .date {
+  opacity: 0.05;
+}
+html.night .clock {
+  opacity: 0.4;
+}

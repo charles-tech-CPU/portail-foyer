@@ -23,6 +23,23 @@ l'instant : uniquement un frontend Vue 3 + Vite.
 (seul fichier à modifier). Les icônes sont dessinées en SVG dans
 `frontend/src/components/TileIcon.vue`, dans le même esprit que le favicon de chaque appli.
 
+## Widgets de l'accueil
+
+Réglages dans `frontend/src/config.js` (`WEATHER`, `CALENDAR`, `NIGHT`).
+
+- **Météo** (en-tête) : [Open-Meteo](https://open-meteo.com), gratuit et sans clé, pour
+  Lormont. Météo actuelle et 4 prochaines heures (probabilité de pluie affichée dès
+  30 %), rafraîchie toutes les 15 min et au retour de veille de la tablette.
+- **Prochain événement** (tuile Calendrier) : lu dans l'API de `calendrier-foyer`
+  (`GET /api/events`, port 8384 en HTTPS, 8084 en HTTP), toutes les 5 min. Prochaine
+  occurrence non cochée « fait » sur 30 jours ; un événement en cours compte encore.
+  API injoignable : la tuile garde sa description habituelle. Le CORS du calendrier
+  autorise par défaut le portail (`https://*.ts.net`, `http://*:8185`, `http://*:5178`) ;
+  si `CORS_ALLOWED_ORIGINS` est défini sur le serveur, y ajouter ces origines.
+- **Mode nuit** : de 22h à 7h, l'écran passe au noir et seule l'heure reste visible,
+  atténuée. Un toucher rallume l'écran pendant 1 min (sans ouvrir la tuile touchée),
+  chaque nouveau toucher prolonge.
+
 ## Lancer en local
 
 ```bash
@@ -56,6 +73,11 @@ frontend/
     config.js                 tuiles et liens
     App.vue                   en-tete + grille
     components/ClockHeader.vue  heure et date en direct
+    components/WeatherWidget.vue  meteo (Open-Meteo)
+    components/NextEvent.vue    prochain evenement du calendrier
+    components/NightMode.vue    assombrissement de 22h a 7h
+    services/                   appels Open-Meteo et calendrier-foyer
+    composables/                horloge et rafraichissement periodique
     components/AppTile.vue      tuile (lien ou reservee)
     components/TileIcon.vue     icones SVG
     style.css                   theme sombre

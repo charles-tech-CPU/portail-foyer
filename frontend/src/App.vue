@@ -1,6 +1,8 @@
 <template>
   <div class="portal">
-    <ClockHeader />
+    <ClockHeader>
+      <WeatherWidget />
+    </ClockHeader>
 
     <main class="tiles">
       <AppTile
@@ -12,7 +14,11 @@
         :size="app.size"
         :icon="app.icon"
         :color="app.color"
-      />
+      >
+        <template v-if="app.id === 'calendrier'" #detail>
+          <NextEvent :fallback="app.description" />
+        </template>
+      </AppTile>
       <AppTile
         v-for="soon in COMING_SOON"
         :key="soon.id"
@@ -21,6 +27,8 @@
         coming-soon
       />
     </main>
+
+    <NightMode />
   </div>
 </template>
 
@@ -28,6 +36,9 @@
 import { APPS, COMING_SOON } from './config'
 import AppTile from './components/AppTile.vue'
 import ClockHeader from './components/ClockHeader.vue'
+import NextEvent from './components/NextEvent.vue'
+import NightMode from './components/NightMode.vue'
+import WeatherWidget from './components/WeatherWidget.vue'
 </script>
 
 <style scoped>

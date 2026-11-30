@@ -4,6 +4,8 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">Portail Foyer</span>
     </div>
+    <!-- Widget central (meteo) -->
+    <slot />
     <div class="clock" aria-live="off">
       <time class="time" :datetime="now.toISOString()">{{ time }}</time>
       <span class="date">{{ date }}</span>
@@ -12,19 +14,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
+import { useNow } from '../composables/useNow'
 
 const TIME = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
 const DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-const now = ref(new Date())
-let timer
-
-onMounted(() => {
-  // Rafraichie chaque seconde : la minute change au plus une seconde apres l'heure pile
-  timer = setInterval(() => { now.value = new Date() }, 1000)
-})
-onBeforeUnmount(() => clearInterval(timer))
+// Rafraichie chaque seconde : la minute change au plus une seconde apres l'heure pile
+const now = useNow(1)
 
 const time = computed(() => TIME.format(now.value))
 const date = computed(() => {

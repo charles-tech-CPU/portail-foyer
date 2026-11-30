@@ -79,3 +79,35 @@ export const COMING_SOON = [
   { id: 'spotify', label: 'Spotify', icon: 'music' },
   { id: 'vocal', label: 'Vocal', icon: 'microphone' }
 ]
+
+// ---------------------------------------------------------------------------
+// Widgets de l'accueil
+// ---------------------------------------------------------------------------
+
+// Meteo : Open-Meteo (gratuit, sans cle). Coordonnees de Lormont (33).
+export const WEATHER = {
+  latitude: 44.8796,
+  longitude: -0.5217,
+  refreshMinutes: 15,
+  // nombre d'heures a venir affichees a cote de la meteo actuelle
+  hours: 4
+}
+
+// Prochain evenement, lu dans l'API de calendrier-foyer. Comme le calendrier,
+// l'API suit le protocole de la page : HTTPS via Tailscale, sinon HTTP en LAN.
+export const CALENDAR = {
+  apiUrl: window.location.protocol === 'https:'
+    ? `https://${window.location.hostname}:8384/api`
+    : `http://${window.location.hostname}:8084/api`,
+  refreshMinutes: 5,
+  // on cherche le prochain evenement sur ce nombre de jours
+  lookaheadDays: 30
+}
+
+// Mode nuit : ecran fortement assombri (seule l'heure reste lisible) de startHour
+// a endHour. Un toucher rallume l'ecran pendant wakeSeconds, sans ouvrir de tuile.
+export const NIGHT = {
+  startHour: 22,
+  endHour: 7,
+  wakeSeconds: 60
+}

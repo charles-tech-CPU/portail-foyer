@@ -10,7 +10,11 @@
     <TileIcon :name="icon" />
     <span class="text">
       <span class="label">{{ label }}</span>
-      <span v-if="description" class="description">{{ description }}</span>
+      <!-- Slot "detail" : contenu vivant a la place de la description (ex: prochain
+           evenement sur la tuile Calendrier) -->
+      <slot name="detail">
+        <span v-if="description" class="description">{{ description }}</span>
+      </slot>
     </span>
     <span class="arrow" aria-hidden="true">›</span>
   </a>
