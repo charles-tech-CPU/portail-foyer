@@ -70,6 +70,15 @@ export const APPS = [
     size: 'small',
     icon: 'fridge',
     color: '#14b8a6'
+  },
+  {
+    id: 'assistant',
+    label: 'Assistant',
+    description: 'Brief du jour, devoirs et films',
+    url: `${SERVER}:8289`,
+    size: 'small',
+    icon: 'assistant',
+    color: '#f472b6'
   }
 ]
 

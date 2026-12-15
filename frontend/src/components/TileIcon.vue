@@ -90,6 +90,16 @@
       <circle cx="38" cy="45" r="7" fill="#f87171" />
       <path d="M38 40 q3 0 3 4" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round" />
     </g>
+    <!-- Assistant : maison avec une bulle de dialogue -->
+    <g v-else-if="name === 'assistant'">
+      <path d="M6 30 L26 12 L46 30" fill="none" stroke="#fbcfe8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M11 27 V54 H41 V27 L26 14 Z" fill="#fdf2f8" />
+      <rect x="21" y="40" width="10" height="14" rx="2" fill="#db2777" />
+      <path d="M36 8 H58 A4 4 0 0 1 62 12 V26 A4 4 0 0 1 58 30 H48 L41 36 V30 H36 A4 4 0 0 1 32 26 V12 A4 4 0 0 1 36 8 Z" fill="#f472b6" />
+      <circle cx="40" cy="19" r="2.2" fill="#ffffff" />
+      <circle cx="47" cy="19" r="2.2" fill="#ffffff" />
+      <circle cx="54" cy="19" r="2.2" fill="#ffffff" />
+    </g>
     <!-- Tuiles reservees : pictogrammes au trait -->
     <g v-else fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <g v-if="name === 'photo'">
@@ -111,7 +121,7 @@
 
 <script setup>
 defineProps({
-  // tennis, football, lol, budget, calendrier, camera, photo, music, microphone, fridge
+  // tennis, football, lol, budget, calendrier, camera, fridge, assistant, photo, music, microphone
   name: { type: String, required: true }
 })
 </script>
