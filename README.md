@@ -33,7 +33,9 @@ Réglages dans `frontend/src/config.js` (`WEATHER`, `CALENDAR`, `NIGHT`).
 - **Prochain événement** (tuile Calendrier) : lu dans l'API de `calendrier-foyer`
   (`GET /api/events`, port 8384 en HTTPS, 8084 en HTTP), toutes les 5 min. Prochaine
   occurrence non cochée « fait » sur 30 jours ; un événement en cours compte encore.
-  API injoignable : la tuile garde sa description habituelle. Le CORS du calendrier
+  API injoignable : la tuile garde sa description habituelle, avec la mention
+  « Prochain événement indisponible » (ou, si l'API a déjà répondu, le dernier
+  événement connu, atténué). Le CORS du calendrier
   autorise par défaut le portail (`https://*.ts.net`, `http://*:8185`, `http://*:5178`) ;
   si `CORS_ALLOWED_ORIGINS` est défini sur le serveur, y ajouter ces origines.
 - **Mode nuit** : de 22h à 7h, l'écran passe au noir et seule l'heure reste visible,
@@ -49,7 +51,23 @@ npm run dev      # http://localhost:5178
 ```
 
 Autres commandes : `npm run build` (fichiers statiques dans `frontend/dist/`),
-`npm run preview`, `npm run lint`.
+`npm run preview`, `npm run lint`, `npm test` (tests `node --test`, sans dépendance).
+
+## Gestion des erreurs
+
+Chaque widget (météo, prochain événement) est indépendant : un service injoignable
+n'affecte ni l'autre widget ni les tuiles, qui sont de simples liens.
+
+- Timeout sur chaque appel (`timeoutMs` dans `WEATHER` et `CALENDAR`) : jamais
+  d'attente indéfinie.
+- Toute erreur réseau est tracée dans la console avec son contexte : widget, URL,
+  nature (`timeout`, `reseau`, `http`, `reponse-invalide`), statut, durée, cause.
+- Réponse mal formée : rejetée (météo) ou entrées invalides écartées (calendrier),
+  sans planter l'affichage.
+- Météo jamais chargée : « Météo indisponible » ; échec après un succès : dernière
+  météo atténuée, raison au survol.
+- Un widget qui plante au rendu est remplacé par son contenu de repli
+  (`WidgetBoundary.vue`) ; le reste de la page continue.
 
 ## Mise en page
 
@@ -76,7 +94,8 @@ frontend/
     components/WeatherWidget.vue  meteo (Open-Meteo)
     components/NextEvent.vue    prochain evenement du calendrier
     components/NightMode.vue    assombrissement de 22h a 7h
-    services/                   appels Open-Meteo et calendrier-foyer
+    components/WidgetBoundary.vue  isole un widget en panne
+    services/                   appels Open-Meteo et calendrier-foyer (http.js : timeout, journal)
     composables/                horloge et rafraichissement periodique
     components/AppTile.vue      tuile (lien ou reservee)
     components/TileIcon.vue     icones SVG

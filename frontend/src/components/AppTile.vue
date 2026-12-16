@@ -103,7 +103,9 @@ defineProps({
   letter-spacing: -0.01em;
   line-height: 1.1;
 }
-.description {
+/* :deep : s'applique aussi a une description fournie par le slot "detail" (repli
+   d'un widget en panne) */
+.text :deep(.description) {
   font-size: clamp(0.95rem, 2.2vh, 1.3rem);
   color: var(--text-muted);
 }
@@ -123,7 +125,7 @@ defineProps({
 .tile-large .label {
   font-size: clamp(1.7rem, min(6vh, 3.8vw), 3.6rem);
 }
-.tile-large .description {
+.tile-large .text :deep(.description) {
   font-size: clamp(1.05rem, 2.8vh, 1.6rem);
 }
 

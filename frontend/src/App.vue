@@ -1,7 +1,9 @@
 <template>
   <div class="portal">
     <ClockHeader>
-      <WeatherWidget />
+      <WidgetBoundary name="meteo">
+        <WeatherWidget />
+      </WidgetBoundary>
     </ClockHeader>
 
     <main class="tiles">
@@ -16,7 +18,12 @@
         :color="app.color"
       >
         <template v-if="app.id === 'calendrier'" #detail>
-          <NextEvent :fallback="app.description" />
+          <WidgetBoundary name="calendrier">
+            <NextEvent :fallback="app.description" />
+            <template #fallback>
+              <span class="description">{{ app.description }}</span>
+            </template>
+          </WidgetBoundary>
         </template>
       </AppTile>
       <AppTile
@@ -39,6 +46,7 @@ import ClockHeader from './components/ClockHeader.vue'
 import NextEvent from './components/NextEvent.vue'
 import NightMode from './components/NightMode.vue'
 import WeatherWidget from './components/WeatherWidget.vue'
+import WidgetBoundary from './components/WidgetBoundary.vue'
 </script>
 
 <style scoped>

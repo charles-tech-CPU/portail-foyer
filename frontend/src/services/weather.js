@@ -1,5 +1,8 @@
 // Meteo via Open-Meteo (https://open-meteo.com) : gratuit, sans cle, sans compte.
-import { WEATHER } from '../config'
+import { WEATHER } from '../config.js'
+import { fetchJson, invalidResponse } from './http.js'
+
+const LABEL = 'Météo'
 
 const URL = 'https://api.open-meteo.com/v1/forecast'
 
@@ -33,7 +36,18 @@ function localStamp(date) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`
 }
 
-export async function fetchWeather(now = new Date()) {
+// Champs dont l'affichage a besoin ; renvoie la raison du rejet, ou null si tout va bien
+function checkShape(data) {
+  const c = data?.current
+  if (!c || !Number.isFinite(c.temperature_2m)) return 'meteo actuelle absente'
+  const h = data.hourly
+  if (!h || !Array.isArray(h.time)) return 'previsions horaires absentes'
+  const columns = ['temperature_2m', 'weather_code', 'is_day', 'precipitation_probability']
+  if (columns.some(k => !Array.isArray(h[k]) || h[k].length !== h.time.length)) return 'previsions horaires incompletes'
+  return null
+}
+
+export async function fetchWeather(now = new Date(), { fetchImpl } = {}) {
   const params = new URLSearchParams({
     latitude: WEATHER.latitude,
     longitude: WEATHER.longitude,
@@ -42,9 +56,10 @@ export async function fetchWeather(now = new Date()) {
     timezone: 'Europe/Paris',
     forecast_days: 2
   })
-  const response = await fetch(`${URL}?${params}`)
-  if (!response.ok) throw new Error(`Open-Meteo : HTTP ${response.status}`)
-  const data = await response.json()
+  const url = `${URL}?${params}`
+  const data = await fetchJson(url, { label: LABEL, timeoutMs: WEATHER.timeoutMs, fetchImpl })
+  const problem = checkShape(data)
+  if (problem) throw invalidResponse(LABEL, url, problem)
 
   const current = {
     temperature: Math.round(data.current.temperature_2m),
@@ -57,6 +72,9 @@ export async function fetchWeather(now = new Date()) {
   const hours = []
   for (let i = 0; i < h.time.length && hours.length < WEATHER.hours; i++) {
     if (h.time[i] <= stamp) continue
+    // Open-Meteo renvoie null pour une valeur manquante : on saute l'heure plutot
+    // que d'afficher un faux 0°
+    if (!Number.isFinite(h.temperature_2m[i])) continue
     hours.push({
       hour: Number(h.time[i].slice(11, 13)),
       temperature: Math.round(h.temperature_2m[i]),

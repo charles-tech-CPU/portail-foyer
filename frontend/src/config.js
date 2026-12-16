@@ -98,17 +98,23 @@ export const WEATHER = {
   latitude: 44.8796,
   longitude: -0.5217,
   refreshMinutes: 15,
+  // au-dela, l'appel est abandonne et la meteo est marquee comme indisponible
+  timeoutMs: 10000,
   // nombre d'heures a venir affichees a cote de la meteo actuelle
   hours: 4
 }
 
 // Prochain evenement, lu dans l'API de calendrier-foyer. Comme le calendrier,
 // l'API suit le protocole de la page : HTTPS via Tailscale, sinon HTTP en LAN.
+// (globalThis.location plutot que window.location : fichier importable sous Node
+// par les tests, ou location n'existe pas)
 export const CALENDAR = {
-  apiUrl: window.location.protocol === 'https:'
-    ? `https://${window.location.hostname}:8384/api`
-    : `http://${window.location.hostname}:8084/api`,
+  apiUrl: globalThis.location?.protocol === 'https:'
+    ? `https://${globalThis.location.hostname}:8384/api`
+    : `http://${globalThis.location?.hostname ?? 'localhost'}:8084/api`,
   refreshMinutes: 5,
+  // au-dela, l'appel est abandonne (serveur fige, wifi qui decroche)
+  timeoutMs: 8000,
   // on cherche le prochain evenement sur ce nombre de jours
   lookaheadDays: 30
 }
