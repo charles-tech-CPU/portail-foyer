@@ -1,6 +1,7 @@
 // Tuiles du portail : c'est le seul fichier a modifier pour changer un lien, un
 // libelle ou l'ordre des tuiles.
 //
+// id    : relie aussi la tuile a son etat (memes cles dans backend/app/services.py)
 // size  : 'large' (Budget, Calendrier) ou 'small' (applis de resultats)
 // icon  : nom d'une icone de components/TileIcon.vue
 // color : couleur d'accent de la tuile (celle du favicon de l'appli)
@@ -117,6 +118,16 @@ export const CALENDAR = {
   timeoutMs: 8000,
   // on cherche le prochain evenement sur ce nombre de jours
   lookaheadDays: 30
+}
+
+// Point vert/rouge des tuiles, lu dans le backend du portail. Meme origine que la page :
+// nginx (en dev : Vite) transmet /api a ce backend, ni CORS ni port supplementaire.
+// Le backend verifie les applis toutes les 45 s ; ici on ne lit que son dernier resultat.
+export const HEALTH = {
+  url: '/api/health',
+  refreshMinutes: 0.5,
+  // au-dela, l'appel est abandonne et les indicateurs disparaissent
+  timeoutMs: 5000
 }
 
 // Mode nuit : ecran fortement assombri (seule l'heure reste lisible) de startHour

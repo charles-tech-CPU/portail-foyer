@@ -5,8 +5,8 @@ ouvrent les applis du foyer, avec l'heure et la date en direct. Thème sombre, l
 de loin, pensé pour rester affiché en permanence en plein écran (paysage).
 
 Sixième projet du foyer, à côté de `lol-results`, `foot-results`, `tennis-results`,
-`budget-foyer` et `calendrier-foyer`. Pas de backend ni de base de données pour
-l'instant : uniquement un frontend Vue 3 + Vite.
+`budget-foyer` et `calendrier-foyer`. Un frontend Vue 3 + Vite, et un petit backend
+FastAPI sans base de données dont le seul rôle est de vérifier que les applis répondent.
 
 ## Tuiles
 
@@ -42,6 +42,62 @@ Réglages dans `frontend/src/config.js` (`WEATHER`, `CALENDAR`, `NIGHT`).
   atténuée. Un toucher rallume l'écran pendant 1 min (sans ouvrir la tuile touchée),
   chaque nouveau toucher prolonge.
 
+## État des applis
+
+Chaque tuile porte un indicateur en haut à droite : disque vert (en ligne) ou anneau
+rouge (ne répond pas). Le backend interroge toutes les applis en parallèle toutes les
+45 s, avec un timeout de 3 s, par le réseau Docker interne. `GET /api/health` renvoie le
+dernier résultat gardé en mémoire, sans jamais appeler les applis :
+
+```json
+{"checkedAt": "2026-12-18T10:00:00Z", "apps": {"lol": "online", "budget": "offline"}}
+```
+
+Toute réponse HTTP compte comme « en ligne », même une erreur 404 ou 500 : on vérifie que
+l'appli répond, pas que tout y fonctionne. Si le backend du portail est lent (plus de 5 s),
+arrêté ou pas encore déployé, les tuiles n'affichent aucun indicateur.
+
+| Clé (`id` de la tuile) | Adresse interrogée |
+|---|---|
+| `lol` | `http://lol-backend:8080/api/transfers/seasons` |
+| `football` | `http://foot-backend:8081/api/palmares/scopes` |
+| `tennis` | `http://tennis-backend:8082/api/team-ties/seasons?competition=DAVIS_CUP` |
+| `budget` | `http://budget-backend:8083/` |
+| `calendrier` | `http://calendrier-backend:8084/api/categories` |
+| `frigo` | `http://recettes-backend:8085/` |
+| `camera` | `http://camera-backend:8086/` |
+| `lolmanager` (pas encore de tuile) | `http://lolmanager-backend:8087/` (port à confirmer) |
+| `assistant` | `http://assistant-foyer-backend:8088/api/health` |
+
+### Ajouter une appli
+
+1. Ajouter sa tuile dans `frontend/src/config.js`, avec un `id`.
+2. Ajouter une ligne dans `backend/app/services.py`, avec le **même `id`** :
+   `"monappli": "http://<service docker-compose>:<port interne>/<chemin>",`
+   Choisir un chemin GET existant et peu coûteux (plusieurs backends écrivent un
+   avertissement dans leur journal à chaque 404).
+3. Compléter le tableau ci-dessus, puis reconstruire le backend et le frontend.
+
+Un test du backend échoue si une tuile n'a pas sa ligne dans `services.py`.
+
+### Déploiement
+
+Dans le `docker-compose.yml` du serveur, sur le même réseau que les autres applis (aucun
+port à publier ; adapter `build` à l'emplacement du dépôt) :
+
+```yaml
+  portail-foyer-backend:
+    build: ./portail-foyer/backend
+    container_name: portail-foyer-backend
+    restart: unless-stopped
+    mem_limit: 128m
+```
+
+L'image du frontend (`frontend/Dockerfile`) embarque `frontend/nginx.conf`, qui transmet
+`/api/` à `portail-foyer-backend:8090`. Le nom est résolu à chaque requête par le DNS de
+Docker : nginx démarre même si le backend est arrêté. Rien à modifier à la main dans le
+conteneur ; après un changement : `docker compose build`, puis `docker compose up -d`.
+
 ## Lancer en local
 
 ```bash
@@ -50,8 +106,22 @@ npm install
 npm run dev      # http://localhost:5178
 ```
 
-Autres commandes : `npm run build` (fichiers statiques dans `frontend/dist/`),
-`npm run preview`, `npm run lint`, `npm test` (tests `node --test`, sans dépendance).
+Backend (facultatif : sans lui, pas d'indicateurs). Hors du réseau Docker, les noms de
+services ne sont pas résolus : toutes les applis apparaissent en rouge.
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/activate          # Windows ; sous Linux : source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn app.main:create_app --factory --reload --port 8090
+```
+
+Tests et lint du backend : `pytest`, `ruff check .` et `ruff format --check .`.
+
+Autres commandes du frontend : `npm run build` (fichiers statiques dans `frontend/dist/`),
+`npm run preview`, `npm run lint`, `npm test` (tests `node --test`, sans
+dépendance, Node 21 ou plus).
 
 ## Gestion des erreurs
 
@@ -84,7 +154,14 @@ d'adresse.
 ## Structure
 
 ```
+backend/
+  Dockerfile
+  app/services.py             applis surveillees (une ligne par appli)
+  app/checker.py              verification periodique, dernier etat en memoire
+  app/main.py                 GET /api/health
 frontend/
+  Dockerfile                  build Vite, puis nginx
+  nginx.conf                  fichiers statiques, /api/ vers le backend
   index.html
   public/favicon.svg
   src/

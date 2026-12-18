@@ -17,6 +17,15 @@
       </slot>
     </span>
     <span class="arrow" aria-hidden="true">›</span>
+    <!-- Etat inconnu (backend du portail injoignable) : aucun indicateur -->
+    <span
+      v-if="status"
+      class="status"
+      :class="`status-${status}`"
+      role="img"
+      :aria-label="STATUS_LABELS[status]"
+      :title="STATUS_LABELS[status]"
+    ></span>
   </a>
 
   <!-- Emplacement reserve : non cliquable -->
@@ -30,6 +39,8 @@
 <script setup>
 import TileIcon from './TileIcon.vue'
 
+const STATUS_LABELS = { online: 'En ligne', offline: 'Ne répond pas' }
+
 defineProps({
   label: { type: String, required: true },
   icon: { type: String, required: true },
@@ -37,6 +48,8 @@ defineProps({
   url: { type: String, default: null },
   size: { type: String, default: 'small' },
   color: { type: String, default: '#94a3b8' },
+  // 'online', 'offline' ou absent (etat inconnu)
+  status: { type: String, default: null },
   comingSoon: { type: Boolean, default: false }
 })
 </script>
@@ -115,6 +128,23 @@ defineProps({
   line-height: 1;
   color: var(--accent);
   opacity: 0.8;
+}
+
+/* Etat de l'appli : disque vert, ou anneau rouge (la forme change aussi, pour ne pas
+   reposer sur la seule couleur) */
+.status {
+  position: absolute;
+  top: clamp(10px, 1.8vh, 18px);
+  right: clamp(10px, 1.8vh, 18px);
+  width: clamp(12px, 2vh, 18px);
+  height: clamp(12px, 2vh, 18px);
+  border-radius: 50%;
+}
+.status-online {
+  background: #22c55e;
+}
+.status-offline {
+  border: 4px solid #ef4444;
 }
 
 /* Grandes tuiles (Budget, Calendrier) : icone et titre plus grands */

@@ -16,6 +16,7 @@
         :size="app.size"
         :icon="app.icon"
         :color="app.color"
+        :status="health[app.id]"
       >
         <template v-if="app.id === 'calendrier'" #detail>
           <WidgetBoundary name="calendrier">
@@ -40,6 +41,7 @@
 </template>
 
 <script setup>
+import { useHealth } from './composables/useHealth'
 import { APPS, COMING_SOON } from './config'
 import AppTile from './components/AppTile.vue'
 import ClockHeader from './components/ClockHeader.vue'
@@ -47,6 +49,8 @@ import NextEvent from './components/NextEvent.vue'
 import NightMode from './components/NightMode.vue'
 import WeatherWidget from './components/WeatherWidget.vue'
 import WidgetBoundary from './components/WidgetBoundary.vue'
+
+const health = useHealth()
 </script>
 
 <style scoped>
