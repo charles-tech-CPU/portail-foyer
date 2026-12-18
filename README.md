@@ -17,7 +17,11 @@ FastAPI sans base de données dont le seul rôle est de vérifier que les applis
 | Tennis | petite | https://serveur-foyer.tail0af124.ts.net:8282 |
 | Football | petite | https://serveur-foyer.tail0af124.ts.net:8281 |
 | LoL | petite | https://serveur-foyer.tail0af124.ts.net:8280 |
-| Photo, Spotify, Vocal, Frigo & recettes | réservées | grisées, badge « Bientôt disponible » |
+| Caméra | petite | https://serveur-foyer.tail0af124.ts.net:8286 |
+| Frigo & recettes | petite | https://serveur-foyer.tail0af124.ts.net:8287 |
+| Assistant | petite | https://serveur-foyer.tail0af124.ts.net:8289 |
+| Pokémon | petite, rangée du bas | https://serveur-foyer.tail0af124.ts.net:8290 |
+| Photo, Spotify, Vocal | réservées | grisées, badge « Bientôt disponible » |
 
 **Pour changer un lien, un libellé ou l'ordre des tuiles : `frontend/src/config.js`**
 (seul fichier à modifier). Les icônes sont dessinées en SVG dans
@@ -68,6 +72,7 @@ arrêté ou pas encore déployé, les tuiles n'affichent aucun indicateur.
 | `camera` | `http://camera-backend:8086/` |
 | `lolmanager` (pas encore de tuile) | `http://lolmanager-backend:8087/` (port à confirmer) |
 | `assistant` | `http://assistant-foyer-backend:8088/api/health` |
+| `pokemon` | `http://pokemon-backend:8091/api/maps/clairmousse` |
 
 ### Ajouter une appli
 

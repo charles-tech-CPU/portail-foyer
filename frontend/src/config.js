@@ -80,6 +80,15 @@ export const APPS = [
     size: 'small',
     icon: 'assistant',
     color: '#f472b6'
+  },
+  {
+    id: 'pokemon',
+    label: 'Pokémon',
+    description: "Explorer l'Orvalie",
+    url: `${SERVER}:8290`,
+    size: 'small',
+    icon: 'creature',
+    color: '#a3e635'
   }
 ]
 

@@ -100,6 +100,25 @@
       <circle cx="47" cy="19" r="2.2" fill="#ffffff" />
       <circle cx="54" cy="19" r="2.2" fill="#ffffff" />
     </g>
+    <!-- Pokemon Aventure : petit monstre des fougeres (dessin original, aucun personnage existant) -->
+    <g v-else-if="name === 'creature'">
+      <!-- crosses de fougere sur la tete -->
+      <path d="M25 22 C24 12 20 7 14 8 C9 9 9 16 14 16 C17 16 17 12 14.5 12.5 M39 22 C40 12 44 7 50 8 C55 9 55 16 50 16 C47 16 47 12 49.5 12.5" fill="none" stroke="#a3e635" stroke-width="3.6" stroke-linecap="round" />
+      <!-- queue, pattes, corps -->
+      <path d="M50 46 C60 48 62 40 58 34" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+      <path d="M16 50 V58 H24 V50 Z M40 50 V58 H48 V50 Z" fill="#b45309" />
+      <path d="M10 44 C10 28 20 19 32 19 C44 19 54 28 54 44 C54 52 46 55 32 55 C18 55 10 52 10 44 Z" fill="#f2c98a" />
+      <!-- dos tachete -->
+      <path d="M13 34 C17 24 24 19 32 19 C40 19 47 24 51 34 C46 30 42 33 38 30 C34 27 30 27 26 30 C22 33 18 30 13 34 Z" fill="#65a30d" />
+      <!-- visage -->
+      <ellipse cx="23" cy="39" rx="3.4" ry="4.4" fill="#1a2e05" />
+      <ellipse cx="41" cy="39" rx="3.4" ry="4.4" fill="#1a2e05" />
+      <circle cx="24.2" cy="37.4" r="1.3" fill="#ffffff" />
+      <circle cx="42.2" cy="37.4" r="1.3" fill="#ffffff" />
+      <path d="M27 46 Q32 50 37 46" fill="none" stroke="#1a2e05" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="17" cy="45" r="2.6" fill="#f59e7a" />
+      <circle cx="47" cy="45" r="2.6" fill="#f59e7a" />
+    </g>
     <!-- Tuiles reservees : pictogrammes au trait -->
     <g v-else fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <g v-if="name === 'photo'">
@@ -121,7 +140,7 @@
 
 <script setup>
 defineProps({
-  // tennis, football, lol, budget, calendrier, camera, fridge, assistant, photo, music, microphone
+  // tennis, football, lol, budget, calendrier, camera, fridge, assistant, creature, photo, music, microphone
   name: { type: String, required: true }
 })
 </script>

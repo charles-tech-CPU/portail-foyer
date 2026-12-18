@@ -19,4 +19,6 @@ SERVICES: dict[str, str] = {
     # Pas encore de tuile sur le portail. Port 8087 a confirmer dans le docker-compose du serveur.
     "lolmanager": "http://lolmanager-backend:8087/",
     "assistant": "http://assistant-foyer-backend:8088/api/health",
+    # Plan d'un lieu du jeu, garde en memoire : aucune requete en base.
+    "pokemon": "http://pokemon-backend:8091/api/maps/clairmousse",
 }
